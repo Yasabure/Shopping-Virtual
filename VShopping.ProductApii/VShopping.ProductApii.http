@@ -1,0 +1,6 @@
+@VShopping.ProductApii_HostAddress = http://localhost:5175
+
+GET {{VShopping.ProductApii_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
