@@ -4,8 +4,8 @@ using VShopping.ProductApii.Services;
 
 namespace VShopping.ProductApii.Context
 {
-    [ApiController]
     [Route("api/[controller]")]
+    [ApiController]
     public class ProductsController : Controller
     {
         private readonly IProductService _pService;

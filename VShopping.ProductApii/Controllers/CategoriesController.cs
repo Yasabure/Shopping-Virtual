@@ -4,7 +4,7 @@ using VShopping.ProductApii.Services;
 
 namespace VShopping.ProductApii.Controllers
 {
-    [Route("Api/Controller")]
+    [Route("Api/[Controller]")]
     [ApiController]
     public class CategoriesController : Controller
     {

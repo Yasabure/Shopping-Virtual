@@ -1,4 +1,4 @@
-﻿using System.Net.Http;
+﻿using System.Text;
 using System.Text.Json;
 using VShop.Web.Models;
 using VShop.Web.Services.Contracts;
@@ -8,7 +8,7 @@ namespace VShop.Web.Services
     public class ProductService : IProductService
     {
         private readonly IHttpClientFactory _clientFactory;
-        private const string apiEndpoint     = "api/products";
+        private const string apiEndpoint     = "/api/products/";
         private readonly JsonSerializerOptions _options;
         private ProductViewModel productVM;
         private IEnumerable<ProductViewModel> productsVM;
@@ -22,14 +22,14 @@ namespace VShop.Web.Services
         {
             var client = _clientFactory.CreateClient("ProductApi");
 
-            StringContent content = new StringContent(JsonSerializer.Serialize(productVM), System.Text.Encoding.UTF8, "application/json");
+            StringContent content = new StringContent(JsonSerializer.Serialize(product), Encoding.UTF8, "application/json");
 
-            using (var response = client.PostAsync(apiEndpoint, content).Result)
+            using (var response = await client.PostAsync(apiEndpoint, content))
             {
                 if (response.IsSuccessStatusCode)
                 {
                     var apiResponse = response.Content.ReadAsStreamAsync().Result;
-                    productVM = JsonSerializer.DeserializeAsync<ProductViewModel>(apiResponse, _options).Result;
+                    productVM = await JsonSerializer.DeserializeAsync<ProductViewModel>(apiResponse, _options);
                 }
                 else
                 {

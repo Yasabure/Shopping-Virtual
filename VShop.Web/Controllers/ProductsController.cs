@@ -10,12 +10,12 @@ namespace VShop.Web.Controllers
         private readonly IProductService _productService;
         private readonly ICategoryService _categoryService;
 
-
-        public ProductsController(IProductService productService, ICategoryService categoryService )
+        public ProductsController(IProductService productService, ICategoryService categoryService)
         {
             _productService = productService;
             _categoryService = categoryService;
         }
+
         [HttpGet]
         public async Task<ActionResult<IEnumerable<ProductViewModel>>> Index()
         {
@@ -26,31 +26,76 @@ namespace VShop.Web.Controllers
             }
             return View(result);
         }
-        [HttpGet]
-        public async Task <IActionResult> CreateProduct()
-        {
-            ViewBag.CategoriaId = new SelectList(await _categoryService.GetAllCategories(), "Id", "Name");
 
+        [HttpGet]
+        public async Task<ActionResult> CreateProduct()
+        {
+            ViewBag.CategoryId = new SelectList(await _categoryService.GetAllCategories(), "CategoryId", "Name");
             return View();
         }
+
         [HttpPost]
-        public async Task<IActionResult> CreateProduct(ProductViewModel product)
+        public async Task<ActionResult> CreateProduct(ProductViewModel product)
         {
             if (ModelState.IsValid)
             {
                 var result = await _productService.CreateProduct(product);
-                if (result == null)
+                if (result != null)
                 {
                     return RedirectToAction(nameof(Index));
                 }
             }
             else
             {
-
-                ViewBag.CategoriaId = new SelectList(await _categoryService.GetAllCategories(), "Id", "Name", product.CategoryId);
+                ViewBag.CategoryId = new SelectList(await _categoryService.GetAllCategories(), "CategoryId", "Name");
             }
-            
+
             return View(product);
+        }
+        [HttpGet]
+        public async Task<ActionResult> UpdateProduct(int id)
+        {
+            ViewBag.CategoryId = new SelectList(await
+                _categoryService.GetAllCategories(), "CategoryId", "Name");
+            var result = await _productService.GetProductById(id);
+            if (result == null)
+            {
+                return View("Error");
+            }
+            return View(result);
+        }
+        [HttpPost]
+        public async Task<ActionResult> UpdateProduct(ProductViewModel productVM)
+        {
+            if (ModelState.IsValid)
+            {
+                var result = await _productService.UpdateProduct(productVM);
+                if (result != null)
+                {
+                    return RedirectToAction(nameof(Index));
+                }
+            }
+            return View(productVM);
+        }
+        [HttpGet]
+        public async Task<ActionResult<ProductViewModel>> DeleteProduct(int id)
+        {
+            var result = await _productService.GetProductById(id);
+            if (result == null)
+            {
+                return View("Error");
+            }
+            return View(result);
+        }
+        [HttpPost(), ActionName("DeleteProduct")]
+        public async Task<ActionResult> DeleteProductConfirmed(int id)
+        {
+            var result = await _productService.DeleteProduct(id);
+            if (!result)
+            {
+                return View("Error");
+            }
+            return RedirectToAction(nameof(Index));
         }
     }
 }

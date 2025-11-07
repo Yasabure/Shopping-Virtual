@@ -1,7 +1,8 @@
-﻿using System.Text.Json;
+﻿
+
+using System.Text.Json;
 using VShop.Web.Models;
 using VShop.Web.Services.Contracts;
-
 
 namespace VShop.Web.Services
 {
@@ -16,22 +17,23 @@ namespace VShop.Web.Services
             _clientFactory = clientFactory;
             _options = new JsonSerializerOptions { PropertyNameCaseInsensitive = true };
         }
+
         public async Task<IEnumerable<CategoryViewModel>> GetAllCategories()
         {
             var client = _clientFactory.CreateClient("ProductApi");
-            IEnumerable<CategoryViewModel> categoriesVM;
 
             var response = await client.GetAsync(apiEndpoint);
+
             if (response.IsSuccessStatusCode)
             {
                 var apiResponse = await response.Content.ReadAsStreamAsync();
-                categoriesVM = await JsonSerializer.DeserializeAsync<IEnumerable<CategoryViewModel>>(apiResponse, _options);
+                var categoriesVM = await JsonSerializer.DeserializeAsync<IEnumerable<CategoryViewModel>>(apiResponse, _options);
+                return categoriesVM;
             }
             else
             {
-                return null;
+                return new List<CategoryViewModel>();
             }
-            return categoriesVM;
         }
     }
 }
